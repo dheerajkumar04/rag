@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RAG Neural Login</title>
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --accent: #7000ff;
+            --glass: rgba(10, 15, 30, 0.8);
+        }
+
+        * {
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace; /* RAG/AI Tech feel */
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #050505;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        /* Neural Grid Background */
+        .grid-bg {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(var(--accent) 1px, transparent 1px),
+                linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+            transform: rotateX(45deg);
+            animation: gridMove 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes gridMove {
+            from { transform: rotateX(45deg) translateY(0); }
+            to { transform: rotateX(45deg) translateY(50px); }
+        }
+
+        .login-container {
+            background: var(--glass);
+            border: 1px solid var(--primary);
+            padding: 50px;
+            border-radius: 5px; /* Sharp tech edges */
+            width: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.2);
+            transition: transform 0.1s ease;
+        }
+
+        /* Scanning Line Effect */
+        .scanner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .scanning .scanner {
+            animation: scan 1.5s linear infinite;
+            opacity: 1;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        h2 {
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .input-box {
+            position: relative;
+            margin-bottom: 35px;
+        }
+
+        .input-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #333;
+            padding: 10px 5px;
+            color: white;
+            outline: none;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .input-box input:focus {
+            border-bottom-color: var(--primary);
+        }
+
+        .input-box label {
+            position: absolute;
+            left: 5px;
+            top: 10px;
+            color: #666;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        .input-box input:focus + label,
+        .input-box input:valid + label {
+            top: -15px;
+            font-size: 0.8rem;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        button {
+            width: 100%;
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.4s;
+        }
+
+        button:hover {
+            background: var(--primary);
+            color: black;
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        /* Glitch Effect on Error */
+        .glitch {
+            animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+            border-color: #ff0055 !important;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(3px, -3px); }
+            100% { transform: translate(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+
+    <div class="login-container" id="loginCard">
+        <div class="scanner"></div>
+        <h2>LOGIN</h2>
+
+        <div class="input-box">
+            <input type="text" id="username" required>
+            <label>ACCESS_ID</label>
+        </div>
+
+        <div class="input-box">
+            <input type="password" id="password" required>
+            <label>ENCRYPTION_KEY</label>
+        </div>
+
+        <button onclick="handleLogin()">Initialize Session</button>
+        <div id="status" style="color: var(--primary); margin-top: 15px; font-size: 0.7rem; text-align: center;"></div>
+    </div>
+
+    <script>
+        const card = document.getElementById('loginCard');
+
+        // 3D Tilt Effect following mouse
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        function handleLogin() {
+            const status = document.getElementById('status');
+            card.classList.add('scanning');
+            status.innerText = "RETRIEVING DATA FROM VECTOR DB...";
+
+            // Simulate RAG Logic
+            setTimeout(() => {
+                // Replace this fetch with your actual login endpoint
+                fetch("http://localhost:3000/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        username: username.value, 
+                        password: password.value 
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.success) {
+                        status.innerText = "ACCESS GRANTED. REDIRECTING...";
+                        card.style.transform = "translateZ(500px) rotateX(90deg)";
+                        card.style.opacity = "0";
+                        setTimeout(() => window.location.href = "http://localhost:8502", 600);
+                    } else {
+                        card.classList.remove('scanning');
+                        card.classList.add('glitch');
+                        status.style.color = "#ff0055";
+                        status.innerText = "AUTHENTICATION_FAILURE: INVALID_VECTOR_KEY";
+                        setTimeout(() => card.classList.remove('glitch'), 500);
+                    }
+                })
+                .catch(() => {
+                    card.classList.remove('scanning');
+                    status.innerText = "CONNECTION_ERROR: NODE_OFFLINE";
+                });
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
